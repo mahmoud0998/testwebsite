@@ -12,7 +12,7 @@
         padding: 30px;
     }
     .container {
-        max-width: 650px;
+        max-width: 700px;
         margin: auto;
         background: #1f2937;
         padding: 25px;
@@ -26,39 +26,45 @@
         border-radius: 6px;
         cursor: pointer;
     }
-    input {
-        display: block;
-        width: 95%;
-        padding: 10px;
-        margin: 10px 0;
+    pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 </style>
 </head>
 <body>
 <div class="container">
-<h2>Epik Password Change Test</h2>
-<p>POST Request – Keycloak UPDATE_PASSWORD</p>
+<h2>Epik UPDATE_PASSWORD</h2>
+<p>Keycloak POST Request Structure Test</p>
 <form
-    id="passwordForm"
     method="POST"
     enctype="application/x-www-form-urlencoded"
     action="https://id.epik.com/auth/realms/epik/login-actions/required-action">
-    <input type="hidden" name="session_code"
-           value="INSERT_FRESH_TEST_SESSION_CODE">
-    <input type="hidden" name="execution"
+    <!-- Query Parameters -->
+    <input type="hidden"
+           name="session_code"
+           value="FRESH_TEST_SESSION_CODE">
+    <input type="hidden"
+           name="execution"
            value="UPDATE_PASSWORD">
-    <input type="hidden" name="client_id"
+    <input type="hidden"
+           name="client_id"
            value="account-console">
-    <input type="hidden" name="tab_id"
-           value="INSERT_FRESH_TEST_TAB_ID">
-    <input type="hidden" name="client_data"
-           value="INSERT_FRESH_TEST_CLIENT_DATA">
-    <input type="hidden" name="password-new"
+    <input type="hidden"
+           name="tab_id"
+           value="FRESH_TEST_TAB_ID">
+    <input type="hidden"
+           name="client_data"
+           value="FRESH_TEST_CLIENT_DATA">
+    <!-- POST Body -->
+    <input type="hidden"
+           name="password-new"
            value="QWERT12345#qw">
-    <input type="hidden" name="password-confirm"
+    <input type="hidden"
+           name="password-confirm"
            value="QWERT12345#qw">
     <button type="submit">
-        Submit Password Change Test
+        Submit Test Request
     </button>
 </form>
 </div>
