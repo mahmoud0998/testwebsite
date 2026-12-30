@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSRF Diagnostic Suite</title>
+<style>
+body {
+  background:#10151f;color:#e8edf5;
+  font:14px Arial,sans-serif;
+  max-width:850px;margin:30px auto;padding:20px
+}
+h2 {color:#7dd3fc}
+.card {
+  background:#1b2636;border:1px solid #34445b;
+  padding:16px;border-radius:10px;margin:14px 0
+}
+input,button {
+  box-sizing:border-box;width:100%;padding:12px;
+  margin:7px 0;border-radius:6px;border:1px solid #52647d
+}
+input {background:#111827;color:white}
+button {background:#176b9a;color:white;cursor:pointer}
+pre {
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  background:#080d15;padding:14px;border-radius:8px
+}
+.ok {color:#86efac}
+.warn {color:#fbbf24}
+</style>
+</head>
+<body>
+
+<h2>CSRF Diagnostic Suite</h2>
+<p>Browser-side assessment — non-destructive mode</p>
+
+<div class="card">
+  <h3>Target configuration</h3>
+  <label>Target origin</label>
+  <input id="target" value="https://eu1.make.com">
+
+  <label>API path</label>
+  <input id="path" value="/api/v2/teams/4195102">
+
+  <button onclick="run()">Run diagnostics</button>
+</div>
+
+<div class="card">
+  <h3>Browser diagnostics</h3>
+  <pre id="output">Ready.</pre>
+</div>
+
+<div class="card">
+  <h3>Manual validation checklist</h3>
+  <pre id="checklist">
+[ ] Confirm sid SameSite=Lax
+[ ] Confirm XSRF token behavior
+[ ] Inspect Origin validation
+[ ] Inspect Referer validation
+[ ] Inspect Sec-Fetch-Site handling
+[ ] Check whether CSRF token is mandatory
+[ ] Verify state through an independent read
+  </pre>
+</div>
+
+<script>
+"use strict";
+
+function run() {
+  const out = document.getElementById("output");
+  const target = document.getElementById("target").value.trim();
+  const path = document.getElementById("path").value.trim();
+
+  const results = [];
+
+  try {
+    const url = new URL(target);
+
+    if (url.protocol !== "https:") {
+      throw new Error("HTTPS required");
+    }
+
+    if (!path.startsWith("/") || path.startsWith("//")) {
+      throw new Error("Invalid API path");
+    }
+
+    const endpoint = new URL(path, url.origin);
+
+    if (endpoint.origin !== url.origin) {
+      throw new Error("Endpoint origin mismatch");
+    }
+
+    results.push("Target: " + url.origin);
+    results.push("Endpoint: " + endpoint.pathname);
+    results.push("Current origin: " + location.origin);
+
+    results.push(
+      "Relationship: " +
+      (location.origin === url.origin
+        ? "SAME-ORIGIN"
+        : "CROSS-ORIGIN")
+    );
+
+    results.push(
+      "Secure context: " + window.isSecureContext
+    );
+
+    results.push(
+      "Browser: " + navigator.userAgent
+    );
+
+    results.push(
+      "Timestamp: " + new Date().toISOString()
+    );
+
+    results.push("");
+    results.push("REQUEST POLICY:");
+    results.push("No DELETE request was sent.");
+    results.push("No cookies or tokens were read.");
+    results.push("No server state was modified.");
+
+    results.push("");
+    results.push("IMPORTANT:");
+    results.push(
+      "JavaScript cannot inspect HttpOnly cookies, " +
+      "or reliably determine their SameSite attributes."
+    );
+
+    results.push(
+      "A CORS error does not establish whether a " +
+      "request reached the server."
+    );
+
+    out.textContent = results.join("\n");
+
+  } catch (e) {
+    out.textContent = "Configuration error: " + e.message;
+  }
+}
+</script>
+
+</body>
+</html>
+
